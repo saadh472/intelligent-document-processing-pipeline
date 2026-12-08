@@ -91,11 +91,10 @@ try {
     Pop-Location
 }
 
-$frontendRunner = 'node_modules\react-app-rewired\scripts\start.js'
-$reactRunner = 'node_modules\react-scripts\scripts\start.js'
+$frontendRunner = 'node_modules\vite\bin\vite.js'
 Push-Location -LiteralPath $frontend
 try {
-    if (!(Test-Path -LiteralPath $frontendRunner -PathType Leaf) -or !(Test-Path -LiteralPath $reactRunner -PathType Leaf)) {
+    if (!(Test-Path -LiteralPath $frontendRunner -PathType Leaf)) {
         Write-Host 'Installing frontend dependencies...'
         & $npm.Source ci
         if ($LASTEXITCODE -ne 0) { throw 'npm could not install the frontend dependencies.' }
@@ -124,14 +123,9 @@ try {
         Write-Host ('Sign in as {0} using the configured IDP_PASSWORD.' -f $(if ($env:IDP_USERNAME) { $env:IDP_USERNAME } else { 'admin' }))
     }
 
-    $env:HOST = '127.0.0.1'
-    $env:PORT = "$frontendPort"
-    $env:BROWSER = 'none'
-    # The hidden development server has no interactive stdin to keep it alive.
-    $env:CI = 'true'
-    $env:REACT_APP_API_URL = "$backendUrl/api"
-    $env:REACT_APP_WS_URL = "$backendUrl/ws"
-    $frontendProcess = Start-Process -FilePath $node.Source -WorkingDirectory $frontend -ArgumentList $frontendRunner -RedirectStandardOutput (Join-Path $logs 'frontend.log') -RedirectStandardError (Join-Path $logs 'frontend.err.log') -WindowStyle Hidden -PassThru
+    $env:VITE_API_URL = "$backendUrl/api"
+    $env:VITE_WS_URL = "$backendUrl/ws"
+    $frontendProcess = Start-Process -FilePath $node.Source -WorkingDirectory $frontend -ArgumentList @($frontendRunner, '--host', '127.0.0.1', '--port', "$frontendPort", '--strictPort') -RedirectStandardOutput (Join-Path $logs 'frontend.log') -RedirectStandardError (Join-Path $logs 'frontend.err.log') -WindowStyle Hidden -PassThru
     Write-Host 'Waiting for the React dashboard...'
     Wait-Ready 'Frontend' $frontendUrl $frontendProcess 180
 

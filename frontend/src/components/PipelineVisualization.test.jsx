@@ -4,11 +4,11 @@ import { documentService } from '../services/api';
 import PipelineVisualization from './PipelineVisualization';
 import { DocumentCategory, DocumentStatus } from '../types/document';
 
-jest.mock('../services/api', () => ({
-  documentService: { processDocument: jest.fn() },
+vi.mock('../services/api', () => ({
+  documentService: { processDocument: vi.fn() },
 }));
 
-jest.mock('d3-selection', () => ({
+vi.mock('d3-selection', () => ({
   select: () => {
     const selection = {};
     for (const method of ['selectAll', 'remove', 'attr', 'append', 'style', 'on', 'text']) {
@@ -34,7 +34,7 @@ let root;
 
 beforeEach(() => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   container = document.createElement('div');
   document.body.append(container);
   root = createRoot(container);
@@ -47,12 +47,12 @@ afterEach(() => {
 
 test('processes the whole queue once and refreshes after completion', async () => {
   const documents = [queued('first'), queued('second')];
-  const finished = jest.fn().mockResolvedValue(undefined);
+  const finished = vi.fn().mockResolvedValue(undefined);
   documentService.processDocument.mockImplementation(async (id) => ({
     ...queued(id), status: DocumentStatus.COMPLETED,
   }));
   act(() => root.render(
-    <PipelineVisualization documents={documents} onDocumentSelect={jest.fn()} onQueueFinished={finished} />,
+    <PipelineVisualization documents={documents} onDocumentSelect={vi.fn()} onQueueFinished={finished} />,
   ));
 
   const button = container.querySelector('button');
@@ -71,9 +71,9 @@ test('reports one failure and continues with the rest of the queue', async () =>
   documentService.processDocument
     .mockRejectedValueOnce(new Error('Could not reach the API'))
     .mockResolvedValueOnce({ ...documents[1], status: DocumentStatus.COMPLETED });
-  const finished = jest.fn().mockResolvedValue(undefined);
+  const finished = vi.fn().mockResolvedValue(undefined);
   act(() => root.render(
-    <PipelineVisualization documents={documents} onDocumentSelect={jest.fn()} onQueueFinished={finished} />,
+    <PipelineVisualization documents={documents} onDocumentSelect={vi.fn()} onQueueFinished={finished} />,
   ));
 
   await act(async () => {

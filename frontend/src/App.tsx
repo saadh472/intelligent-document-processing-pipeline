@@ -72,7 +72,7 @@ class ErrorBoundary extends React.Component<
           >
             Try Again
           </button>
-          {process.env.NODE_ENV === 'development' && this.state.error?.stack && (
+          {import.meta.env.DEV && this.state.error?.stack && (
             <details style={{ marginTop: '30px', textAlign: 'left' }}>
               <summary style={{ cursor: 'pointer', color: '#666' }}>Error Details</summary>
               <pre style={{

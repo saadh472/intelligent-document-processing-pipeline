@@ -1,13 +1,11 @@
 FROM node:24-alpine AS build
 WORKDIR /app
-COPY package.json package-lock.json .npmrc ./
-COPY scripts ./scripts
+COPY package.json package-lock.json ./
 RUN npm ci
-COPY public ./public
+COPY index.html vite.config.ts tsconfig.json ./
 COPY src ./src
-COPY config-overrides.js tsconfig.json ./
-ENV REACT_APP_API_URL=/api
-ENV REACT_APP_WS_URL=/ws
+ENV VITE_API_URL=/api
+ENV VITE_WS_URL=/ws
 RUN npm run build
 
 FROM nginx:alpine

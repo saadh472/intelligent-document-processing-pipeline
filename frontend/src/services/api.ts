@@ -1,7 +1,7 @@
 import axios, { AxiosError, AxiosRequestConfig } from 'axios';
 import { Document } from '../types/document';
 
-export const API_BASE_URL = process.env.REACT_APP_API_URL || '/api';
+export const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 export interface AuthSession {
   authenticated: boolean;

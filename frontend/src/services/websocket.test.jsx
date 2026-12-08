@@ -2,11 +2,11 @@ import SockJS from 'sockjs-client';
 import { webSocketService } from './websocket';
 import { authService } from './api';
 
-jest.mock('sockjs-client', () => jest.fn());
-jest.mock('./api', () => ({ authService: { session: jest.fn() }, getCsrfToken: () => 'csrf-token' }));
-jest.mock('stompjs', () => ({ over: jest.fn() }));
+vi.mock('sockjs-client', () => ({ default: vi.fn() }));
+vi.mock('./api', () => ({ authService: { session: vi.fn() }, getCsrfToken: () => 'csrf-token' }));
+vi.mock('stompjs/lib/stomp.js', () => ({ Stomp: { over: vi.fn() } }));
 
-beforeEach(() => { webSocketService.disconnect(); jest.clearAllMocks(); });
+beforeEach(() => { webSocketService.disconnect(); vi.clearAllMocks(); });
 afterEach(() => webSocketService.disconnect());
 
 test('does not open a socket for an anonymous session', async () => {

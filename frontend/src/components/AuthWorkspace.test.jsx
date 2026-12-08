@@ -5,11 +5,11 @@ import AuthWorkspace, { useWorkspaceAuth } from './AuthWorkspace';
 import { authService, onSessionExpired } from '../services/api';
 import { webSocketService } from '../services/websocket';
 
-jest.mock('../services/api', () => ({
-  authService: { session: jest.fn(), login: jest.fn(), logout: jest.fn() },
-  onSessionExpired: jest.fn(),
+vi.mock('../services/api', () => ({
+  authService: { session: vi.fn(), login: vi.fn(), logout: vi.fn() },
+  onSessionExpired: vi.fn(),
 }));
-jest.mock('../services/websocket', () => ({ webSocketService: { disconnect: jest.fn() } }));
+vi.mock('../services/websocket', () => ({ webSocketService: { disconnect: vi.fn() } }));
 
 const anonymous = { authenticated: false, csrfToken: 'anonymous-token' };
 const authenticated = { authenticated: true, username: 'admin', csrfToken: 'authenticated-token' };
@@ -30,9 +30,9 @@ const submit = async () => { await act(async () => container.querySelector('form
 
 beforeEach(() => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
-  jest.resetAllMocks();
+  vi.resetAllMocks();
   authService.session.mockResolvedValue(anonymous);
-  onSessionExpired.mockImplementation(callback => { expire = callback; return jest.fn(); });
+  onSessionExpired.mockImplementation(callback => { expire = callback; return vi.fn(); });
   container = document.createElement('div');
   document.body.append(container);
   root = createRoot(container);

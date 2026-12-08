@@ -168,7 +168,7 @@ mvn --batch-mode -f backend/pom.xml verify
 cd frontend
 npm ci
 npm run typecheck
-npm test -- --watchAll=false --runInBand
+npm test
 npm run build
 ```
 

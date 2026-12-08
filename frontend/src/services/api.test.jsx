@@ -1,15 +1,13 @@
 import { AxiosError } from 'axios';
 import api, { authService, documentService, getCsrfToken, onSessionExpired } from './api';
 
-// CRA's Jest27 resolver selects Axios's ESM entry; use its shipped CJS build in this test.
-jest.mock('axios', () => jest.requireActual('axios/dist/node/axios.cjs'));
 
 let requests;
 let respond;
 const reply = (config, data, status = 200) => ({ config, data, status, statusText: 'OK', headers: {} });
 
 beforeEach(() => {
-  jest.spyOn(console, 'error').mockImplementation(() => {});
+  vi.spyOn(console, 'error').mockImplementation(() => {});
   requests = [];
   respond = config => reply(config, { authenticated: false, csrfToken: 'initial-csrf' });
   api.defaults.adapter = async config => {
@@ -17,7 +15,7 @@ beforeEach(() => {
     return respond(config);
   };
 });
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => vi.restoreAllMocks());
 
 test('uses credentialed requests and sends rotated CSRF tokens only on mutations', async () => {
   await authService.session();
@@ -42,7 +40,7 @@ test('never replays a failed mutation, including a request with an unknown serve
 });
 
 test('invalidates the UI session after a protected request receives401, but not a bad login', async () => {
-  const expired = jest.fn();
+  const expired = vi.fn();
   const unsubscribe = onSessionExpired(expired);
   await authService.session();
   respond = config => { throw new AxiosError('Unauthorized', 'ERR_BAD_REQUEST', config, null, reply(config, { message: 'Sign in required' }, 401)); };

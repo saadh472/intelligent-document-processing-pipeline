@@ -1,5 +1,6 @@
 import SockJS from 'sockjs-client';
 import { Client, Message } from 'stompjs';
+import { Stomp } from 'stompjs/lib/stomp.js';
 import { ProcessingEvent } from '../types/document';
 import { authService, getCsrfToken } from './api';
 
@@ -56,11 +57,9 @@ class WebSocketService {
   private attemptConnection() {
     if (this.isManualDisconnect) return;
     try {
-      const wsUrl = process.env.REACT_APP_WS_URL || '/ws';
+      const wsUrl = import.meta.env.VITE_WS_URL || '/ws';
       const socket = new SockJS(wsUrl);
       this.socket = socket;
-      // @ts-ignore - stompjs doesn't have proper TypeScript definitions
-      const Stomp = require('stompjs');
       const client = Stomp.over(socket);
 
       if (!client) {

@@ -2,8 +2,8 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 
-jest.mock('./components/Dashboard', () => () => <main>Document workspace</main>);
-jest.mock('./components/AuthWorkspace', () => ({ children }) => <section>Session gate{children}</section>);
+vi.mock('./components/Dashboard', () => ({ default: () => <main>Document workspace</main> }));
+vi.mock('./components/AuthWorkspace', () => ({ default: ({ children }) => <section>Session gate{children}</section> }));
 
 let container;
 let root;
